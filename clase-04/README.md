@@ -13,7 +13,7 @@ Miércoles 25/11/2026.
 
 | Paso | Nodo | Para qué |
 |---|---|---|
-| Pensar | **Basic LLM Chain** con **Groq Chat Model** y **Structured Output Parser** | El agente responde en JSON |
+| Pensar | **Basic LLM Chain** con **Groq Chat Model** y **Structured Output Parser** (con **Auto-Fix Format**, conectado al mismo Groq Chat Model) | El agente responde en JSON; si el formato viene mal, el modelo lo corrige |
 | Juntar | **Merge** > Mode **Combine** > Combine By **Position** | La respuesta (Input 1) se junta con la tarea (Input 2) |
 | Guardar | **Edit Fields** con los campos arrastrados desde `output` e **Include Other Input Fields** | La tarea conserva todo y suma los datos de la IA |
 
@@ -25,7 +25,7 @@ Miércoles 25/11/2026.
 | `Agente análisis de sentimiento` | `qwen/qwen3.8-27b` |
 | `Agente resumen ejecutivo` | `openai/gpt-oss-120b` |
 
-El plan gratuito de Groq limita cada modelo por separado. Con los tres agentes en el mismo modelo, una ejecución pasa el límite y aparece el error **429**. Si te aparece igual, espera un minuto y vuelve a ejecutar.
+El plan gratuito de Groq limita cada modelo por separado. Con los tres agentes en el mismo modelo, una ejecución pasa el límite y aparece el error **429**. Si te aparece igual, espera un minuto y vuelve a ejecutar. Revisa también que cada parser tenga **Auto-Fix Format** activado y conectado al Groq Chat Model: sin eso, una respuesta mal formada hace que el reintento repita todas las tareas y se llega al límite.
 
 ## Lo que se copia
 

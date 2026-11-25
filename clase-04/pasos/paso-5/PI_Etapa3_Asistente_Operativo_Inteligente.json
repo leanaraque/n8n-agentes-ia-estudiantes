@@ -87,8 +87,8 @@
         220
       ],
       "retryOnFail": true,
-      "maxTries": 5,
-      "waitBetweenTries": 5000
+      "maxTries": 3,
+      "waitBetweenTries": 15000
     },
     {
       "parameters": {
@@ -114,7 +114,8 @@
     },
     {
       "parameters": {
-        "jsonSchemaExample": "{\n  \"id\": 1,\n  \"prioridad_ia\": \"alta\",\n  \"resumen_ia\": \"Presentar la declaración mensual de Panadería Don Julio.\",\n  \"requiere_accion\": true,\n  \"justificacion\": \"Venció hace dos días y todavía está pendiente.\"\n}"
+        "jsonSchemaExample": "{\n  \"id\": 1,\n  \"prioridad_ia\": \"alta\",\n  \"resumen_ia\": \"Presentar la declaración mensual de Panadería Don Julio.\",\n  \"requiere_accion\": true,\n  \"justificacion\": \"Venció hace dos días y todavía está pendiente.\"\n}",
+        "autoFix": true
       },
       "id": "d4f3c2d4-0003-4a5b-9c0d-000000000403",
       "name": "Structured Output Parser",
@@ -241,8 +242,8 @@
         220
       ],
       "retryOnFail": true,
-      "maxTries": 5,
-      "waitBetweenTries": 5000
+      "maxTries": 3,
+      "waitBetweenTries": 15000
     },
     {
       "parameters": {
@@ -268,7 +269,8 @@
     },
     {
       "parameters": {
-        "jsonSchemaExample": "{\n  \"sentimiento_general\": \"negativo\",\n  \"intensidad\": 8,\n  \"emocion_primaria\": \"enojo\",\n  \"urgencia_percibida\": \"alta\",\n  \"requiere_escalacion\": true\n}"
+        "jsonSchemaExample": "{\n  \"sentimiento_general\": \"negativo\",\n  \"intensidad\": 8,\n  \"emocion_primaria\": \"enojo\",\n  \"urgencia_percibida\": \"alta\",\n  \"requiere_escalacion\": true\n}",
+        "autoFix": true
       },
       "id": "d4f3c2d4-0013-4a5b-9c0d-000000000413",
       "name": "Structured Output Parser 1",
@@ -357,8 +359,8 @@
         220
       ],
       "retryOnFail": true,
-      "maxTries": 5,
-      "waitBetweenTries": 5000
+      "maxTries": 3,
+      "waitBetweenTries": 15000
     },
     {
       "parameters": {
@@ -384,7 +386,8 @@
     },
     {
       "parameters": {
-        "jsonSchemaExample": "{\n  \"idea_principal\": \"Hay que presentar hoy la declaración de Panadería Don Julio.\",\n  \"riesgos_detectados\": \"Recargo para el cliente y enojo por la demora.\",\n  \"proximos_pasos\": \"Presentar la declaración y llamar a Julio para confirmarlo.\",\n  \"fecha_seguimiento\": \"2026-11-26\"\n}"
+        "jsonSchemaExample": "{\n  \"idea_principal\": \"Hay que presentar hoy la declaración de Panadería Don Julio.\",\n  \"riesgos_detectados\": \"Recargo para el cliente y enojo por la demora.\",\n  \"proximos_pasos\": \"Presentar la declaración y llamar a Julio para confirmarlo.\",\n  \"fecha_seguimiento\": \"2026-11-26\"\n}",
+        "autoFix": true
       },
       "id": "d4f3c2d4-0023-4a5b-9c0d-000000000423",
       "name": "Structured Output Parser 2",
@@ -812,6 +815,11 @@
             "node": "Clasificar tarea con IA",
             "type": "ai_languageModel",
             "index": 0
+          },
+          {
+            "node": "Structured Output Parser",
+            "type": "ai_languageModel",
+            "index": 0
           }
         ]
       ]
@@ -861,6 +869,11 @@
             "node": "Agente análisis de sentimiento",
             "type": "ai_languageModel",
             "index": 0
+          },
+          {
+            "node": "Structured Output Parser 1",
+            "type": "ai_languageModel",
+            "index": 0
           }
         ]
       ]
@@ -908,6 +921,11 @@
         [
           {
             "node": "Agente resumen ejecutivo",
+            "type": "ai_languageModel",
+            "index": 0
+          },
+          {
+            "node": "Structured Output Parser 2",
             "type": "ai_languageModel",
             "index": 0
           }
