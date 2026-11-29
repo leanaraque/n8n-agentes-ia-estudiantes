@@ -1,0 +1,656 @@
+{
+  "name": "PI_Etapa4_Centro_Inteligente_Emails",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "simple": true,
+        "filters": {
+          "labelIds": [
+            "INBOX"
+          ],
+          "q": "subject:\"Estudio Rivas\"",
+          "readStatus": "both"
+        },
+        "options": {}
+      },
+      "id": "e5a4b3c2-0001-4d5e-8f90-000000000501",
+      "name": "Nuevo email del estudio",
+      "type": "n8n-nodes-base.gmailTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        0
+      ],
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "000000000502",
+              "name": "messageId",
+              "value": "={{ $json.id }}",
+              "type": "string"
+            },
+            {
+              "id": "000000000503",
+              "name": "threadId",
+              "value": "={{ $json.threadId }}",
+              "type": "string"
+            },
+            {
+              "id": "000000000504",
+              "name": "remitente",
+              "value": "={{ $json.From }}",
+              "type": "string"
+            },
+            {
+              "id": "000000000505",
+              "name": "asunto",
+              "value": "={{ $json.Subject }}",
+              "type": "string"
+            },
+            {
+              "id": "000000000506",
+              "name": "cuerpo",
+              "value": "={{ $json.snippet }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "e5a4b3c2-0007-4d5e-8f90-000000000507",
+      "name": "Datos del email",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Rol: Eres el asistente de Carolina Rivas en el Estudio Rivas, un estudio contable que atiende pymes.\n\nContexto: Hoy es {{ $today }}. Llegó este email al estudio. La firma del texto dice quién escribe.\nDe: {{ $json.remitente }}\nAsunto: {{ $json.asunto }}\nTexto: {{ $json.cuerpo }}\n\nInstrucciones:\n1. categoria: una sola de estas. URGENTE (vencimientos, intimaciones, reclamos o bloqueos que no pueden esperar), SOPORTE (dudas sobre un trámite o un servicio en curso), VENTAS (empresas que piden información o un presupuesto), REUNION (coordinar, confirmar o cambiar una reunión), INFORMATIVO (avisos o boletines que no piden nada) o PERSONAL (no tiene que ver con el estudio).\n2. prioridad: alta, media o baja.\n3. requiere_respuesta: true si quien escribe espera una respuesta.\n4. requiere_revision_humana: true solo si es URGENTE o si hay un reclamo.\n5. resumen: una sola oración.\n6. borrador: si requiere respuesta, un borrador de respuesta en tono profesional y cercano, de 80 palabras como máximo, firmado \"Carolina Rivas, Estudio Rivas\". No inventes datos, montos ni plazos; si falta información, pídela. Si no requiere respuesta, deja el texto vacío.\n7. reunion_detectada: true solo si el email propone una reunión con fecha y hora concretas. Entonces completa titulo_reunion, fecha_reunion (AAAA-MM-DD), hora_inicio y hora_fin (HH:MM; si no dice cuándo termina, una hora después del inicio). Si no, reunion_detectada es false y esos cuatro campos quedan vacíos. Nunca inventes fechas ni horas.\n\nRestricciones: Responde solo con el JSON del formato pedido, sin texto antes ni después.",
+        "hasOutputParser": true
+      },
+      "id": "e5a4b3c2-0008-4d5e-8f90-000000000508",
+      "name": "Clasificar email con IA",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        460,
+        0
+      ],
+      "retryOnFail": true
+    },
+    {
+      "parameters": {
+        "model": "openai/gpt-oss-120b",
+        "options": {
+          "temperature": 0.1
+        }
+      },
+      "id": "e5a4b3c2-0009-4d5e-8f90-000000000509",
+      "name": "Groq Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        420,
+        220
+      ],
+      "credentials": {
+        "groqApi": {
+          "id": "",
+          "name": "Groq"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"categoria\": \"VENTAS\",\n  \"prioridad\": \"media\",\n  \"requiere_respuesta\": true,\n  \"requiere_revision_humana\": false,\n  \"resumen\": \"Una empresa pide un presupuesto para la liquidación de sueldos.\",\n  \"borrador\": \"Hola Ana, gracias por escribirnos. Para prepararte un presupuesto necesitamos saber cuántos empleados tienen y desde qué mes. Quedo atenta. Carolina Rivas, Estudio Rivas\",\n  \"reunion_detectada\": false,\n  \"titulo_reunion\": \"\",\n  \"fecha_reunion\": \"\",\n  \"hora_inicio\": \"\",\n  \"hora_fin\": \"\"\n}"
+      },
+      "id": "e5a4b3c2-0010-4d5e-8f90-000000000510",
+      "name": "Structured Output Parser",
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        600,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Fecha": "={{ $now }}",
+            "Remitente": "={{ $('Datos del email').item.json.remitente }}",
+            "Asunto": "={{ $('Datos del email').item.json.asunto }}",
+            "Categoría": "={{ $json.output.categoria }}",
+            "Prioridad": "={{ $json.output.prioridad }}",
+            "Resumen": "={{ $json.output.resumen }}",
+            "Responder": "={{ $json.output.requiere_respuesta }}",
+            "Reunión": "={{ $json.output.reunion_detectada }}",
+            "Revisión humana": "={{ $json.output.requiere_revision_humana }}",
+            "Message ID": "={{ $('Datos del email').item.json.messageId }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Fecha",
+              "displayName": "Fecha",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Remitente",
+              "displayName": "Remitente",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Asunto",
+              "displayName": "Asunto",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Categoría",
+              "displayName": "Categoría",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Prioridad",
+              "displayName": "Prioridad",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Resumen",
+              "displayName": "Resumen",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Responder",
+              "displayName": "Responder",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Reunión",
+              "displayName": "Reunión",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Revisión humana",
+              "displayName": "Revisión humana",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Message ID",
+              "displayName": "Message ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "e5a4b3c2-0011-4d5e-8f90-000000000511",
+      "name": "Registrar en Sheets",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        820,
+        -260
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "a1",
+              "leftValue": "={{ $json.output.categoria }}",
+              "rightValue": "URGENTE",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "a2",
+              "leftValue": "={{ $json.output.prioridad }}",
+              "rightValue": "alta",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "a3",
+              "leftValue": "={{ $json.output.requiere_revision_humana }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "or"
+        },
+        "options": {}
+      },
+      "id": "e5a4b3c2-0012-4d5e-8f90-000000000512",
+      "name": "¿Avisar al equipo?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        820,
+        -60
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "",
+        "text": "=Email prioritario en el estudio\nDe: {{ $('Datos del email').item.json.remitente }}\nAsunto: {{ $('Datos del email').item.json.asunto }}\nCategoría: {{ $json.output.categoria }}\nPrioridad: {{ $json.output.prioridad }}\nResumen: {{ $json.output.resumen }}\nAcción: revisar el borrador en Gmail y responder hoy.",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "id": "e5a4b3c2-0013-4d5e-8f90-000000000513",
+      "name": "Avisar por Telegram",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1060,
+        -60
+      ],
+      "credentials": {
+        "telegramApi": {
+          "id": "",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "r1",
+              "leftValue": "={{ $json.output.requiere_respuesta }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "e5a4b3c2-0014-4d5e-8f90-000000000514",
+      "name": "¿Responder?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        820,
+        140
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "draft",
+        "operation": "create",
+        "subject": "=Re: {{ $('Datos del email').item.json.asunto }}",
+        "emailType": "text",
+        "message": "={{ $json.output.borrador }}",
+        "options": {
+          "threadId": "={{ $('Datos del email').item.json.threadId }}",
+          "sendTo": "={{ $('Datos del email').item.json.remitente }}"
+        }
+      },
+      "id": "e5a4b3c2-0015-4d5e-8f90-000000000515",
+      "name": "Crear borrador en Gmail",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1060,
+        140
+      ],
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "m1",
+              "leftValue": "={{ $json.output.reunion_detectada }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "e5a4b3c2-0016-4d5e-8f90-000000000516",
+      "name": "¿Hay reunión?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        820,
+        340
+      ]
+    },
+    {
+      "parameters": {
+        "calendar": {
+          "__rl": true,
+          "mode": "id",
+          "value": "primary"
+        },
+        "start": "={{ $json.output.fecha_reunion }}T{{ $json.output.hora_inicio }}:00",
+        "end": "={{ $json.output.fecha_reunion }}T{{ $json.output.hora_fin }}:00",
+        "additionalFields": {
+          "summary": "={{ $json.output.titulo_reunion }}",
+          "description": "={{ $json.output.resumen }}"
+        }
+      },
+      "id": "e5a4b3c2-0017-4d5e-8f90-000000000517",
+      "name": "Crear evento en Calendar",
+      "type": "n8n-nodes-base.googleCalendar",
+      "typeVersion": 1.3,
+      "position": [
+        1060,
+        340
+      ],
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "",
+          "name": "Google Calendar account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## Entrada\nCada minuto revisa el Gmail. Solo toma los emails con \"Estudio Rivas\" en el asunto.",
+        "height": 180,
+        "width": 240,
+        "color": 4
+      },
+      "id": "e5a4b3c2-9001-4d5e-8f90-000000005901",
+      "name": "Nota 1",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -20,
+        -520
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Una sola llamada a la IA\nCategoría, prioridad, resumen, borrador y reunión en el mismo JSON.",
+        "height": 180,
+        "width": 240,
+        "color": 4
+      },
+      "id": "e5a4b3c2-9002-4d5e-8f90-000000005902",
+      "name": "Nota 2",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        440,
+        -520
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Registro\nCada email queda en la planilla EmailLog: el data hub del estudio.",
+        "height": 180,
+        "width": 240,
+        "color": 4
+      },
+      "id": "e5a4b3c2-9003-4d5e-8f90-000000005903",
+      "name": "Nota 3",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        800,
+        -520
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Tres acciones\nAviso por Telegram, borrador en Gmail (nunca se envía solo) y evento en Calendar.",
+        "height": 180,
+        "width": 240,
+        "color": 4
+      },
+      "id": "e5a4b3c2-9004-4d5e-8f90-000000005904",
+      "name": "Nota 4",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        800,
+        -520
+      ]
+    }
+  ],
+  "connections": {
+    "Nuevo email del estudio": {
+      "main": [
+        [
+          {
+            "node": "Datos del email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Datos del email": {
+      "main": [
+        [
+          {
+            "node": "Clasificar email con IA",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Clasificar email con IA",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Clasificar email con IA",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Avisar al equipo?": {
+      "main": [
+        [
+          {
+            "node": "Avisar por Telegram",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "¿Responder?": {
+      "main": [
+        [
+          {
+            "node": "Crear borrador en Gmail",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "¿Hay reunión?": {
+      "main": [
+        [
+          {
+            "node": "Crear evento en Calendar",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Clasificar email con IA": {
+      "main": [
+        [
+          {
+            "node": "Registrar en Sheets",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "¿Avisar al equipo?",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "¿Responder?",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "¿Hay reunión?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "America/Argentina/Buenos_Aires"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": true
+  }
+}

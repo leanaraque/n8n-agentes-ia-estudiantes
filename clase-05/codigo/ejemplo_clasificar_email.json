@@ -1,0 +1,13 @@
+{
+  "categoria": "VENTAS",
+  "prioridad": "media",
+  "requiere_respuesta": true,
+  "requiere_revision_humana": false,
+  "resumen": "Una empresa pide un presupuesto para la liquidación de sueldos.",
+  "borrador": "Hola Ana, gracias por escribirnos. Para prepararte un presupuesto necesitamos saber cuántos empleados tienen y desde qué mes. Quedo atenta. Carolina Rivas, Estudio Rivas",
+  "reunion_detectada": false,
+  "titulo_reunion": "",
+  "fecha_reunion": "",
+  "hora_inicio": "",
+  "hora_fin": ""
+}

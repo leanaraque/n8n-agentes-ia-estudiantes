@@ -1,0 +1,11 @@
+EMAIL 1
+Asunto: Estudio Rivas: Intimación de ARCA a la panadería
+Texto: Hola Carolina, me llegó una intimación de ARCA por la declaración de octubre y vence el viernes. Estoy muy preocupado, necesito que me llamen hoy. Julio, Panadería Don Julio
+
+EMAIL 2
+Asunto: Estudio Rivas: Reunión por la propuesta del taller
+Texto: Hola Carolina, ¿podemos reunirnos el jueves 3 de diciembre de 10:00 a 11:00 en el estudio para revisar la propuesta? Saludos, Marta, Taller Mecánico Ruta 3
+
+EMAIL 3
+Asunto: Estudio Rivas: Boletín impositivo de noviembre
+Texto: Les compartimos el resumen mensual de novedades impositivas de noviembre. Este mensaje es informativo y no requiere respuesta. Equipo del Boletín Contable

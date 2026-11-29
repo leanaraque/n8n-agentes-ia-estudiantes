@@ -1,0 +1,191 @@
+{
+  "name": "PI_Etapa4_Centro_Inteligente_Emails",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "simple": true,
+        "filters": {
+          "labelIds": [
+            "INBOX"
+          ],
+          "q": "subject:\"Estudio Rivas\"",
+          "readStatus": "both"
+        },
+        "options": {}
+      },
+      "id": "e5a4b3c2-0001-4d5e-8f90-000000000501",
+      "name": "Nuevo email del estudio",
+      "type": "n8n-nodes-base.gmailTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        0
+      ],
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "000000000502",
+              "name": "messageId",
+              "value": "={{ $json.id }}",
+              "type": "string"
+            },
+            {
+              "id": "000000000503",
+              "name": "threadId",
+              "value": "={{ $json.threadId }}",
+              "type": "string"
+            },
+            {
+              "id": "000000000504",
+              "name": "remitente",
+              "value": "={{ $json.From }}",
+              "type": "string"
+            },
+            {
+              "id": "000000000505",
+              "name": "asunto",
+              "value": "={{ $json.Subject }}",
+              "type": "string"
+            },
+            {
+              "id": "000000000506",
+              "name": "cuerpo",
+              "value": "={{ $json.snippet }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "e5a4b3c2-0007-4d5e-8f90-000000000507",
+      "name": "Datos del email",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Rol: Eres el asistente de Carolina Rivas en el Estudio Rivas, un estudio contable que atiende pymes.\n\nContexto: Hoy es {{ $today }}. Llegó este email al estudio. La firma del texto dice quién escribe.\nDe: {{ $json.remitente }}\nAsunto: {{ $json.asunto }}\nTexto: {{ $json.cuerpo }}\n\nInstrucciones:\n1. categoria: una sola de estas. URGENTE (vencimientos, intimaciones, reclamos o bloqueos que no pueden esperar), SOPORTE (dudas sobre un trámite o un servicio en curso), VENTAS (empresas que piden información o un presupuesto), REUNION (coordinar, confirmar o cambiar una reunión), INFORMATIVO (avisos o boletines que no piden nada) o PERSONAL (no tiene que ver con el estudio).\n2. prioridad: alta, media o baja.\n3. requiere_respuesta: true si quien escribe espera una respuesta.\n4. requiere_revision_humana: true solo si es URGENTE o si hay un reclamo.\n5. resumen: una sola oración.\n6. borrador: si requiere respuesta, un borrador de respuesta en tono profesional y cercano, de 80 palabras como máximo, firmado \"Carolina Rivas, Estudio Rivas\". No inventes datos, montos ni plazos; si falta información, pídela. Si no requiere respuesta, deja el texto vacío.\n7. reunion_detectada: true solo si el email propone una reunión con fecha y hora concretas. Entonces completa titulo_reunion, fecha_reunion (AAAA-MM-DD), hora_inicio y hora_fin (HH:MM; si no dice cuándo termina, una hora después del inicio). Si no, reunion_detectada es false y esos cuatro campos quedan vacíos. Nunca inventes fechas ni horas.\n\nRestricciones: Responde solo con el JSON del formato pedido, sin texto antes ni después.",
+        "hasOutputParser": true
+      },
+      "id": "e5a4b3c2-0008-4d5e-8f90-000000000508",
+      "name": "Clasificar email con IA",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        460,
+        0
+      ],
+      "retryOnFail": true
+    },
+    {
+      "parameters": {
+        "model": "openai/gpt-oss-120b",
+        "options": {
+          "temperature": 0.1
+        }
+      },
+      "id": "e5a4b3c2-0009-4d5e-8f90-000000000509",
+      "name": "Groq Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        420,
+        220
+      ],
+      "credentials": {
+        "groqApi": {
+          "id": "",
+          "name": "Groq"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"categoria\": \"VENTAS\",\n  \"prioridad\": \"media\",\n  \"requiere_respuesta\": true,\n  \"requiere_revision_humana\": false,\n  \"resumen\": \"Una empresa pide un presupuesto para la liquidación de sueldos.\",\n  \"borrador\": \"Hola Ana, gracias por escribirnos. Para prepararte un presupuesto necesitamos saber cuántos empleados tienen y desde qué mes. Quedo atenta. Carolina Rivas, Estudio Rivas\",\n  \"reunion_detectada\": false,\n  \"titulo_reunion\": \"\",\n  \"fecha_reunion\": \"\",\n  \"hora_inicio\": \"\",\n  \"hora_fin\": \"\"\n}"
+      },
+      "id": "e5a4b3c2-0010-4d5e-8f90-000000000510",
+      "name": "Structured Output Parser",
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        600,
+        220
+      ]
+    }
+  ],
+  "connections": {
+    "Nuevo email del estudio": {
+      "main": [
+        [
+          {
+            "node": "Datos del email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Datos del email": {
+      "main": [
+        [
+          {
+            "node": "Clasificar email con IA",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Clasificar email con IA",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Clasificar email con IA",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "America/Argentina/Buenos_Aires"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": true
+  }
+}
