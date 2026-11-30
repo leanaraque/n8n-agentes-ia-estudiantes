@@ -328,7 +328,7 @@
     {
       "parameters": {
         "chatId": "",
-        "text": "=Email prioritario en el estudio\nDe: {{ $('Datos del email').item.json.remitente }}\nAsunto: {{ $('Datos del email').item.json.asunto }}\nCategoría: {{ $json.output.categoria }}\nPrioridad: {{ $json.output.prioridad }}\nResumen: {{ $json.output.resumen }}\nAcción: revisar el borrador en Gmail y responder hoy.",
+        "text": "=Email prioritario en el estudio\nDe: {{ $('Datos del email').item.json.remitente }}\nAsunto: {{ $('Datos del email').item.json.asunto }}\nCategoría: {{ $('Clasificar email con IA').item.json.output.categoria }}\nPrioridad: {{ $('Clasificar email con IA').item.json.output.prioridad }}\nResumen: {{ $('Clasificar email con IA').item.json.output.resumen }}\nAcción: revisar el borrador en Gmail y responder hoy.",
         "additionalFields": {
           "appendAttribution": false
         }
@@ -388,7 +388,7 @@
         "operation": "create",
         "subject": "=Re: {{ $('Datos del email').item.json.asunto }}",
         "emailType": "text",
-        "message": "={{ $json.output.borrador }}",
+        "message": "={{ $('Clasificar email con IA').item.json.output.borrador }}",
         "options": {
           "threadId": "={{ $('Datos del email').item.json.threadId }}",
           "sendTo": "={{ $('Datos del email').item.json.remitente }}"
@@ -450,11 +450,11 @@
           "mode": "id",
           "value": "primary"
         },
-        "start": "={{ $json.output.fecha_reunion }}T{{ $json.output.hora_inicio }}:00",
-        "end": "={{ $json.output.fecha_reunion }}T{{ $json.output.hora_fin }}:00",
+        "start": "={{ $('Clasificar email con IA').item.json.output.fecha_reunion }}T{{ $('Clasificar email con IA').item.json.output.hora_inicio }}:00",
+        "end": "={{ $('Clasificar email con IA').item.json.output.fecha_reunion }}T{{ $('Clasificar email con IA').item.json.output.hora_fin }}:00",
         "additionalFields": {
-          "summary": "={{ $json.output.titulo_reunion }}",
-          "description": "={{ $json.output.resumen }}"
+          "summary": "={{ $('Clasificar email con IA').item.json.output.titulo_reunion }}",
+          "description": "={{ $('Clasificar email con IA').item.json.output.resumen }}"
         }
       },
       "id": "e5a4b3c2-0017-4d5e-8f90-000000000517",

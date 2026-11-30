@@ -1,7 +1,7 @@
 Email prioritario en el estudio
 De: {{ $('Datos del email').item.json.remitente }}
 Asunto: {{ $('Datos del email').item.json.asunto }}
-Categoría: {{ $json.output.categoria }}
-Prioridad: {{ $json.output.prioridad }}
-Resumen: {{ $json.output.resumen }}
+Categoría: {{ $('Clasificar email con IA').item.json.output.categoria }}
+Prioridad: {{ $('Clasificar email con IA').item.json.output.prioridad }}
+Resumen: {{ $('Clasificar email con IA').item.json.output.resumen }}
 Acción: revisar el borrador en Gmail y responder hoy.

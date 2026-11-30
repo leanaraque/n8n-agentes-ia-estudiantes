@@ -328,7 +328,7 @@
     {
       "parameters": {
         "chatId": "",
-        "text": "=Email prioritario en el estudio\nDe: {{ $('Datos del email').item.json.remitente }}\nAsunto: {{ $('Datos del email').item.json.asunto }}\nCategoría: {{ $json.output.categoria }}\nPrioridad: {{ $json.output.prioridad }}\nResumen: {{ $json.output.resumen }}\nAcción: revisar el borrador en Gmail y responder hoy.",
+        "text": "=Email prioritario en el estudio\nDe: {{ $('Datos del email').item.json.remitente }}\nAsunto: {{ $('Datos del email').item.json.asunto }}\nCategoría: {{ $('Clasificar email con IA').item.json.output.categoria }}\nPrioridad: {{ $('Clasificar email con IA').item.json.output.prioridad }}\nResumen: {{ $('Clasificar email con IA').item.json.output.resumen }}\nAcción: revisar el borrador en Gmail y responder hoy.",
         "additionalFields": {
           "appendAttribution": false
         }
@@ -388,7 +388,7 @@
         "operation": "create",
         "subject": "=Re: {{ $('Datos del email').item.json.asunto }}",
         "emailType": "text",
-        "message": "={{ $json.output.borrador }}",
+        "message": "={{ $('Clasificar email con IA').item.json.output.borrador }}",
         "options": {
           "threadId": "={{ $('Datos del email').item.json.threadId }}",
           "sendTo": "={{ $('Datos del email').item.json.remitente }}"
