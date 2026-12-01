@@ -27,6 +27,7 @@ Todas las clases son de 08:00 a 10:00.
 | Google Chrome | n8n funciona mejor en Chrome, y es el navegador que usamos en clase | Clase 1 |
 | Una cuenta de Gmail | Crear las cuentas de n8n Cloud (ver abajo) y, en la Clase 5, conectar Gmail, Calendar y Sheets | Clase 1 |
 | Telegram en tu teléfono | Recibir los avisos del sistema | Clase 5 |
+| Una cuenta gratuita de [Hunter.io](https://hunter.io) | Buscar datos de las empresas que consultan al estudio | Clase 6 |
 
 No hace falta instalar nada en tu computadora.
 

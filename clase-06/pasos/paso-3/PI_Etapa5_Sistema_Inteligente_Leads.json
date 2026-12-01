@@ -1,0 +1,446 @@
+{
+  "name": "PI_Etapa5_Sistema_Inteligente_Leads",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "lead-estudio-rivas",
+        "options": {}
+      },
+      "id": "e6a5b4c3-0001-4d5e-8f90-000000000601",
+      "name": "Nuevo lead",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "e6a5b4c3-0000-4d5e-8f90-6c6561647331"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "000000000602",
+              "name": "nombre",
+              "value": "={{ $json.body.nombre }}",
+              "type": "string"
+            },
+            {
+              "id": "000000000603",
+              "name": "email",
+              "value": "={{ $json.body.email }}",
+              "type": "string"
+            },
+            {
+              "id": "000000000604",
+              "name": "empresa",
+              "value": "={{ $json.body.empresa }}",
+              "type": "string"
+            },
+            {
+              "id": "000000000605",
+              "name": "dominio",
+              "value": "={{ $json.body.sitio_web }}",
+              "type": "string"
+            },
+            {
+              "id": "000000000606",
+              "name": "mensaje",
+              "value": "={{ $json.body.mensaje }}",
+              "type": "string"
+            },
+            {
+              "id": "000000000607",
+              "name": "fuente",
+              "value": "formulario_web",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "e6a5b4c3-0008-4d5e-8f90-000000000608",
+      "name": "Normalizar lead",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "v1",
+              "leftValue": "={{ $json.email }}",
+              "rightValue": "@",
+              "operator": {
+                "type": "string",
+                "operation": "contains"
+              }
+            },
+            {
+              "id": "v2",
+              "leftValue": "={{ $json.dominio }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "e6a5b4c3-0009-4d5e-8f90-000000000609",
+      "name": "¿Datos válidos?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        440,
+        0
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "e6a5b4c3-0011-4d5e-8f90-000000000611",
+      "name": "Lead para revisar",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        680,
+        160
+      ]
+    },
+    {
+      "parameters": {
+        "url": "https://api.hunter.io/v2/domain-search",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpQueryAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "domain",
+              "value": "={{ $('Normalizar lead').item.json.dominio }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "e6a5b4c3-0010-4d5e-8f90-000000000610",
+      "name": "Hunter.io - Enriquecer dominio",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        680,
+        -100
+      ],
+      "credentials": {
+        "httpQueryAuth": {
+          "id": "",
+          "name": "Hunter.io API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Rol: Eres el asistente comercial de Valeria Méndez en el Estudio Rivas, un estudio contable que atiende pymes. Sus servicios son liquidación de impuestos, liquidación de sueldos, asesoría para pymes y diagnóstico inicial gratuito.\n\nContexto: Llegó un pedido desde el formulario de la web. Hunter.io buscó la empresa por su dominio.\nNombre: {{ $('Normalizar lead').item.json.nombre }}\nEmpresa: {{ $('Normalizar lead').item.json.empresa }}\nDominio: {{ $('Normalizar lead').item.json.dominio }}\nMensaje: {{ $('Normalizar lead').item.json.mensaje }}\nEmpresa según Hunter: {{ $json.data.organization }}\nEmails de la empresa encontrados por Hunter: {{ $json.meta.results }}\n\nInstrucciones: calcula el score del lead con esta tabla. Cada criterio suma sus puntos completos o cero.\n1. puntos_empresa: 30 si \"Empresa según Hunter\" tiene un nombre; 0 si está vacío o dice null.\n2. puntos_emails: 10 si Hunter encontró 1 email o más; 0 si encontró 0 o el dato está vacío.\n3. puntos_servicio: 30 si el mensaje pide alguno de los servicios del estudio.\n4. puntos_datos: 15 si el mensaje da datos concretos: cantidad de empleados, de locales o una fecha.\n5. puntos_contacto: 15 si pide una reunión, una llamada o una respuesta pronto.\n6. score: la suma de los cinco puntos.\n7. grado: hot si el score es 70 o más; warm si es de 40 a 69; cold si es menos de 40.\n8. servicio: impuestos, sueldos, asesoria, diagnostico u otro.\n9. accion_recomendada: si es hot, \"Llamar hoy\"; si es warm, \"Enviar email de seguimiento en 24 horas\"; si es cold, \"Responder con información general\".\n10. resumen: una sola oración sobre qué pide el lead.\n\nRestricciones: Responde solo con el JSON del formato pedido, sin texto antes ni después. No inventes datos que no estén arriba.",
+        "hasOutputParser": true
+      },
+      "id": "e6a5b4c3-0012-4d5e-8f90-000000000612",
+      "name": "Calcular score con IA",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        920,
+        -100
+      ],
+      "retryOnFail": true
+    },
+    {
+      "parameters": {
+        "model": "openai/gpt-oss-120b",
+        "options": {
+          "temperature": 0.1
+        }
+      },
+      "id": "e6a5b4c3-0013-4d5e-8f90-000000000613",
+      "name": "Groq Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        880,
+        120
+      ],
+      "credentials": {
+        "groqApi": {
+          "id": "",
+          "name": "Groq"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"puntos_empresa\": 30,\n  \"puntos_emails\": 10,\n  \"puntos_servicio\": 30,\n  \"puntos_datos\": 0,\n  \"puntos_contacto\": 0,\n  \"score\": 70,\n  \"grado\": \"hot\",\n  \"servicio\": \"impuestos\",\n  \"accion_recomendada\": \"Llamar hoy\",\n  \"resumen\": \"Una distribuidora pide un presupuesto para la liquidación de impuestos.\"\n}"
+      },
+      "id": "e6a5b4c3-0014-4d5e-8f90-000000000614",
+      "name": "Structured Output Parser",
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        1060,
+        120
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Fecha": "={{ $now }}",
+            "Nombre": "={{ $('Normalizar lead').item.json.nombre }}",
+            "Email": "={{ $('Normalizar lead').item.json.email }}",
+            "Empresa": "={{ $('Normalizar lead').item.json.empresa }}",
+            "Dominio": "={{ $('Normalizar lead').item.json.dominio }}",
+            "Empresa en Hunter": "={{ $('Hunter.io - Enriquecer dominio').item.json.data.organization }}",
+            "Score": "={{ $json.output.score }}",
+            "Grado": "={{ $json.output.grado }}",
+            "Servicio": "={{ $json.output.servicio }}",
+            "Acción recomendada": "={{ $json.output.accion_recomendada }}"
+          },
+          "matchingColumns": [
+            "Email"
+          ],
+          "schema": [
+            {
+              "id": "Fecha",
+              "displayName": "Fecha",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Nombre",
+              "displayName": "Nombre",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Email",
+              "displayName": "Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Empresa",
+              "displayName": "Empresa",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Dominio",
+              "displayName": "Dominio",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Empresa en Hunter",
+              "displayName": "Empresa en Hunter",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Score",
+              "displayName": "Score",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Grado",
+              "displayName": "Grado",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Servicio",
+              "displayName": "Servicio",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Acción recomendada",
+              "displayName": "Acción recomendada",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "e6a5b4c3-0015-4d5e-8f90-000000000615",
+      "name": "Registrar lead en Sheets",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1220,
+        -320
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": "Google Sheets account"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Nuevo lead": {
+      "main": [
+        [
+          {
+            "node": "Normalizar lead",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalizar lead": {
+      "main": [
+        [
+          {
+            "node": "¿Datos válidos?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Datos válidos?": {
+      "main": [
+        [
+          {
+            "node": "Hunter.io - Enriquecer dominio",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Lead para revisar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Hunter.io - Enriquecer dominio": {
+      "main": [
+        [
+          {
+            "node": "Calcular score con IA",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Calcular score con IA",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Calcular score con IA",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Calcular score con IA": {
+      "main": [
+        [
+          {
+            "node": "Registrar lead en Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "America/Argentina/Buenos_Aires"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": true
+  }
+}

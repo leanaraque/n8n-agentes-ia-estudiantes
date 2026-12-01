@@ -1,0 +1,1 @@
+Fecha	Nombre	Email	Empresa	Dominio	Empresa en Hunter	Score	Grado	Servicio	Acción recomendada

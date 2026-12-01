@@ -1,0 +1,8 @@
+Lead hot para Valeria
+Nombre: {{ $('Normalizar lead').item.json.nombre }}
+Empresa: {{ $('Normalizar lead').item.json.empresa }}
+Email: {{ $('Normalizar lead').item.json.email }}
+Servicio: {{ $('Calcular score con IA').item.json.output.servicio }}
+Score: {{ $('Calcular score con IA').item.json.output.score }}/100
+Resumen: {{ $('Calcular score con IA').item.json.output.resumen }}
+Acción: {{ $('Calcular score con IA').item.json.output.accion_recomendada }}

@@ -1,0 +1,12 @@
+{
+  "puntos_empresa": 30,
+  "puntos_emails": 10,
+  "puntos_servicio": 30,
+  "puntos_datos": 0,
+  "puntos_contacto": 0,
+  "score": 70,
+  "grado": "hot",
+  "servicio": "impuestos",
+  "accion_recomendada": "Llamar hoy",
+  "resumen": "Una distribuidora pide un presupuesto para la liquidación de impuestos."
+}
