@@ -7,9 +7,9 @@ mensaje: Abrimos oficina en Buenos Aires en enero y necesitamos liquidación de 
 
 LEAD 2
 nombre: Martín Sosa
-email: martin@cafemolino.com
+email: martin@cafemolinopalermo.com.ar
 empresa: Café Molino
-sitio_web: cafemolino.com
+sitio_web: cafemolinopalermo.com.ar
 mensaje: Tenemos dos locales y 8 empleados. Queremos un diagnóstico para ordenar los impuestos.
 
 LEAD 3
