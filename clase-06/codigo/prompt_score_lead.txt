@@ -5,12 +5,12 @@ Nombre: {{ $('Normalizar lead').item.json.nombre }}
 Empresa: {{ $('Normalizar lead').item.json.empresa }}
 Dominio: {{ $('Normalizar lead').item.json.dominio }}
 Mensaje: {{ $('Normalizar lead').item.json.mensaje }}
-Empresa según Hunter: {{ $json.data.organization }}
-Emails de la empresa encontrados por Hunter: {{ $json.meta.results }}
+Empresa según Hunter: {{ $json.organization }}
+Un email de la empresa encontrado por Hunter: {{ $json.emails[0].value }}
 
 Instrucciones: calcula el score del lead con esta tabla. Cada criterio suma sus puntos completos o cero.
 1. puntos_empresa: 30 si "Empresa según Hunter" tiene un nombre; 0 si está vacío o dice null.
-2. puntos_emails: 10 si Hunter encontró 1 email o más; 0 si encontró 0 o el dato está vacío.
+2. puntos_emails: 10 si "Un email de la empresa encontrado por Hunter" tiene un email; 0 si está vacío o dice null.
 3. puntos_servicio: 30 si el mensaje pide alguno de los servicios del estudio.
 4. puntos_datos: 15 si el mensaje da datos concretos: cantidad de empleados, de locales o una fecha.
 5. puntos_contacto: 15 si pide una reunión, una llamada o una respuesta pronto.

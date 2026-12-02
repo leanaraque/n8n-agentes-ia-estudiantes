@@ -18,7 +18,7 @@ Miércoles 2/12/2026.
 | `Nuevo lead` (Webhook, POST) | Recibe el lead del formulario en la ruta `lead-estudio-rivas` |
 | `Normalizar lead` (Edit Fields) | Deja seis datos: `nombre`, `email`, `empresa`, `dominio`, `mensaje`, `fuente` |
 | `¿Datos válidos?` (IF) | El email tiene @ y el dominio no está vacío. Si no, va a `Lead para revisar` |
-| `Hunter.io - Enriquecer dominio` (HTTP Request) | Pregunta a Hunter.io por el dominio, con la credencial `Hunter.io API` |
+| `Hunter.io - Enriquecer dominio` (Hunter, Domain Search) | Pregunta a Hunter.io por el dominio, con la credencial `Hunter account`. **Only Emails** desactivado y **Limit** 1 |
 | `Calcular score con IA` (Basic LLM Chain, `openai/gpt-oss-120b`) | Aplica la tabla de puntos: score, grado, servicio y acción recomendada |
 | `Registrar lead en Sheets` | Crea o actualiza la fila del lead en la hoja `Leads Master` |
 | `¿Lead hot?`, `Avisar a Valeria` y `Sin aviso` | Si el grado es hot, aviso por Telegram; si no, termina sin aviso |
@@ -49,15 +49,18 @@ Miércoles 2/12/2026.
 | La primera fila de la hoja `Leads Master` (pégala en A1) | [codigo/encabezados_leads.txt](codigo/encabezados_leads.txt) |
 | El mensaje de Telegram para Valeria | [codigo/mensaje_telegram_lead.txt](codigo/mensaje_telegram_lead.txt) |
 
-**URL** del HTTP Request: `https://api.hunter.io/v2/domain-search`.
+**El nodo Hunter** llama por ti al endpoint Domain Search de Hunter.io (`https://api.hunter.io/v2/domain-search`). Dos ajustes:
 
-**Documentación:** el endpoint sale de la [documentación de la API de Hunter.io](https://hunter.io/api-documentation/v2#domain-search), donde está qué parámetros acepta y todo lo que devuelve. Los modelos de Groq, con sus nombres y límites, están en [console.groq.com/docs/models](https://console.groq.com/docs/models).
+- **Only Emails: desactivado.** Activado, devuelve un ítem por email (varias llamadas a la IA por lead), o ninguno si Hunter no conoce la empresa.
+- **Limit: 1.** El plan gratuito permite hasta 10 emails por búsqueda; con 100 responde con error.
+
+**Documentación:** la [API de Hunter.io (Domain Search)](https://hunter.io/api-documentation/v2#domain-search), con todo lo que devuelve, y el [nodo Hunter de n8n](https://docs.n8n.io/integrations/builtin/app-nodes/n8n-nodes-base.hunter/). Si un servicio no tiene nodo en n8n, se usa **HTTP Request** con el endpoint de su documentación. Los modelos de Groq, con sus nombres y límites, están en [console.groq.com/docs/models](https://console.groq.com/docs/models).
 
 ## Tu cuenta de Hunter.io
 
 1. Crea una cuenta gratuita en [hunter.io](https://hunter.io) (50 búsquedas por mes).
 2. Tu API key está en [hunter.io/api-keys](https://hunter.io/api-keys). Es una contraseña: no la compartas.
-3. En n8n, credencial **Query Auth**: **Name** `api_key`, **Value** tu clave. Nómbrala `Hunter.io API`.
+3. En n8n, en el nodo Hunter: **Create new credential** y pega tu clave en **API Key**.
 
 Si no pudiste crear la cuenta, usa `test-api-key` como valor: funciona sin cuenta, pero devuelve siempre la misma empresa de ejemplo.
 

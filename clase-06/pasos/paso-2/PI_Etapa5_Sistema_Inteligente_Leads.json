@@ -126,32 +126,23 @@
     },
     {
       "parameters": {
-        "url": "https://api.hunter.io/v2/domain-search",
-        "authentication": "genericCredentialType",
-        "genericAuthType": "httpQueryAuth",
-        "sendQuery": true,
-        "queryParameters": {
-          "parameters": [
-            {
-              "name": "domain",
-              "value": "={{ $('Normalizar lead').item.json.dominio }}"
-            }
-          ]
-        },
-        "options": {}
+        "operation": "domainSearch",
+        "domain": "={{ $('Normalizar lead').item.json.dominio }}",
+        "onlyEmails": false,
+        "limit": 1
       },
       "id": "e6a5b4c3-0010-4d5e-8f90-000000000610",
       "name": "Hunter.io - Enriquecer dominio",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
+      "type": "n8n-nodes-base.hunter",
+      "typeVersion": 1,
       "position": [
         680,
         -100
       ],
       "credentials": {
-        "httpQueryAuth": {
+        "hunterApi": {
           "id": "",
-          "name": "Hunter.io API"
+          "name": "Hunter account"
         }
       }
     }
