@@ -51,6 +51,8 @@ Miércoles 2/12/2026.
 
 **URL** del HTTP Request: `https://api.hunter.io/v2/domain-search`.
 
+**Documentación:** el endpoint sale de la [documentación de la API de Hunter.io](https://hunter.io/api-documentation/v2#domain-search), donde está qué parámetros acepta y todo lo que devuelve. Los modelos de Groq, con sus nombres y límites, están en [console.groq.com/docs/models](https://console.groq.com/docs/models).
+
 ## Tu cuenta de Hunter.io
 
 1. Crea una cuenta gratuita en [hunter.io](https://hunter.io) (50 búsquedas por mes).
