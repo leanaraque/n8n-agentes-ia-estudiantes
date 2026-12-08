@@ -59,7 +59,7 @@ Si tu Gmail es `ana.perez@gmail.com`, la cuenta 1 es `ana.perez+n8n1@gmail.com`.
 2. Menú de tres puntos (arriba a la derecha) > **Import** > **From file** y elige el `.json` de tu última clase (está en `Documentos\Estudio Rivas`).
 3. **Ctrl + S**.
 
-Si no tienes tu archivo, importa el de la carpeta `final/` de la última clase: menú de tres puntos > **Import** > **From URL** y pega el enlace del archivo (botón **Raw** de GitHub).
+Si no tienes tu archivo, usa el de la carpeta `final/` de la última clase. n8n Cloud ya no tiene **Import > From URL**: abre el archivo en GitHub, toca el botón **Copy raw file**, haz clic en el lienzo vacío de un workflow nuevo y pega con **Ctrl + V**. Pegar trae los nodos, no el nombre: ponle el nombre de la etapa y guarda con **Ctrl + S**.
 
 ## Cómo usar este repositorio
 

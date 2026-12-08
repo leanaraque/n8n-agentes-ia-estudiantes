@@ -64,11 +64,19 @@ El plan gratuito de Lovable da **5 créditos por día** (se renuevan a las 21:00
 
 **Al importar**, elige tus credenciales en cada nodo (Hunter.io, Groq, Google Sheets y Telegram), tu planilla y la hoja `Leads Master` en `Registrar lead en Sheets` y tu Chat ID en `Avisar a Valeria`. Si la Etapa 5 está publicada, despublícala: las dos usan la misma ruta.
 
-Para importar: en **Overview**, **Create workflow**; menú de tres puntos > **Import** > **From URL**; pega el link y confirma. El final:
+Para importar (n8n Cloud ya no tiene **Import > From URL**):
 
-```text
-https://raw.githubusercontent.com/leanaraque/n8n-agentes-ia-estudiantes/main/clase-07/final/PI_Etapa6_Interfaz_Leads_LowCode.json
-```
+1. Abre la página del archivo en GitHub, por ejemplo el final:
+
+   ```text
+   https://github.com/leanaraque/n8n-agentes-ia-estudiantes/blob/main/clase-07/final/PI_Etapa6_Interfaz_Leads_LowCode.json
+   ```
+
+2. Botón **Copy raw file** (arriba a la derecha del contenido).
+3. En n8n, **Overview** > **Create workflow**. Haz clic en el lienzo vacío y **Ctrl + V**.
+4. Pegar trae los nodos, no el nombre: haz clic en el nombre del workflow, pega `PI_Etapa6_Interfaz_Leads_LowCode` y **Ctrl + S**.
+
+Si tienes tu propio `.json`: menú de tres puntos > **Import** > **From file**.
 
 ### Comprobación
 
