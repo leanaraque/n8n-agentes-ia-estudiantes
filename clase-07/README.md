@@ -4,7 +4,7 @@ Miércoles 9/12/2026.
 
 ## Qué vimos
 
-- **No-code y low-code:** n8n une piezas sin código; [Lovable](https://lovable.dev), [v0](https://v0.app) y [Replit](https://replit.com) arman páginas web a partir de una descripción en texto.
+- **No-code y low-code:** no-code es todo visual, sin ver ni tocar código (por ejemplo, Google Forms). Low-code es piezas visuales listas y código cuando hace falta: **n8n es low-code** (nodos, y expresiones o el nodo Code si hace falta). [Lovable](https://lovable.dev), [v0](https://v0.app) y [Replit](https://replit.com) también: una IA escribe el código de la página a partir de una descripción en texto.
 - **Las cinco capas de una solución:** interfaz (Lovable), entrada (webhook), workflow (validar, Hunter, IA), almacenamiento (Sheets; Supabase en la Clase 8) y salida (respuesta y aviso). **La interfaz muestra, n8n decide.**
 - **Respond to Webhook:** n8n le responde al formulario apenas valida, con un código (**200** todo bien, **400** faltan datos) y un JSON con `status` y `message`. Después, el lead sigue su camino.
 - **CORS:** antes de enviar datos a otra dirección, el navegador pide permiso. n8n Cloud ya lo da; si ves `Failed to fetch`, revisa la URL.
