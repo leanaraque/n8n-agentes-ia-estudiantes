@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pide tu diagnóstico gratuito · Estudio Rivas (respaldo JSON)</title>
+<style>
+  :root { --fondo: #f4f6f8; --tarjeta: #ffffff; --texto: #1d2733; --suave: #5b6878; --acento: #0b5fff; --borde: #d5dbe3;
+          --ok: #0a7a3d; --okfondo: #e6f6ec; --error: #b42318; --errorfondo: #fdecea; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Segoe UI", Arial, sans-serif; background: var(--fondo); color: var(--texto); }
+  main { max-width: 640px; margin: 0 auto; padding: 24px 16px 48px; }
+  .aviso { background: #fff6db; border: 1px solid #f0d78c; border-radius: 8px; padding: 12px 14px; font-size: 14px; }
+  .tarjeta { background: var(--tarjeta); border: 1px solid var(--borde); border-radius: 12px; padding: 20px; margin-top: 16px; }
+  h1 { font-size: 24px; margin: 0 0 4px; }
+  p.sub { color: var(--suave); margin: 0 0 16px; }
+  label { display: block; font-weight: 600; margin: 14px 0 4px; }
+  input, textarea { width: 100%; padding: 10px; border: 1px solid var(--borde); border-radius: 8px; font: inherit; }
+  textarea { min-height: 96px; }
+  .leads { display: flex; gap: 8px; flex-wrap: wrap; }
+  button { font: inherit; border-radius: 8px; padding: 10px 16px; cursor: pointer; }
+  button.lead { background: #fff; border: 1px solid var(--acento); color: var(--acento); }
+  button[type=submit] { margin-top: 18px; width: 100%; background: var(--acento); color: #fff; border: 0; font-weight: 600; }
+  button[disabled] { opacity: .6; cursor: wait; }
+  #resultado { display: none; margin-top: 16px; padding: 12px 14px; border-radius: 8px; }
+  #resultado.ok { display: block; background: var(--okfondo); color: var(--ok); }
+  #resultado.error { display: block; background: var(--errorfondo); color: var(--error); }
+  small { color: var(--suave); }
+  code { font-size: 13px; }
+</style>
+</head>
+<body>
+<main>
+  <div class="aviso">Formulario de respaldo del curso <strong>Automatización y Agentes IA con N8N</strong>: envía el mismo JSON que el formulario de Lovable. Estudio Rivas es un caso ficticio. No escribas datos reales.</div>
+
+  <div class="tarjeta">
+    <label for="webhook">URL del webhook (la copias del nodo <em>Nuevo lead</em>)</label>
+    <input id="webhook" placeholder="https://...n8n.cloud/webhook-test/lead-estudio-rivas" autocomplete="off">
+    <small>Con la <strong>Test URL</strong>, antes de enviar toca <strong>Execute workflow</strong> en n8n.</small>
+    <label>Cargar un lead de prueba</label>
+    <div class="leads">
+      <button type="button" class="lead" data-lead="1">Lead 1</button>
+      <button type="button" class="lead" data-lead="2">Lead 2</button>
+      <button type="button" class="lead" data-lead="3">Lead 3</button>
+    </div>
+  </div>
+
+  <form id="formulario" class="tarjeta" novalidate>
+    <h1>Pide tu diagnóstico gratuito</h1>
+    <p class="sub">Estudio Rivas · consultora contable y de gestión para pymes</p>
+    <label for="nombre">Nombre</label>
+    <input id="nombre">
+    <label for="apellido">Apellido</label>
+    <input id="apellido">
+    <label for="email">Email</label>
+    <input id="email">
+    <label for="telefono">Teléfono</label>
+    <input id="telefono">
+    <label for="empresa">Empresa</label>
+    <input id="empresa">
+    <label for="sitio_web">Sitio web de la empresa (sin https ni www)</label>
+    <input id="sitio_web">
+    <label for="industria">Industria</label>
+    <input id="industria">
+    <label for="tamano_empresa">Tamaño de la empresa (empleados)</label>
+    <input id="tamano_empresa">
+    <label for="mensaje">¿En qué te podemos ayudar?</label>
+    <textarea id="mensaje"></textarea>
+    <button type="submit" id="enviar">Enviar</button>
+    <div id="resultado" role="status"></div>
+    <small>Este respaldo no valida en el navegador: n8n decide si los datos sirven.</small>
+  </form>
+</main>
+<script>
+  const LEADS = [
+  {
+    "nombre": "Sofía",
+    "apellido": "Herrera",
+    "email": "sofia.herrera@stripe.com",
+    "telefono": "+54 11 5555-0101",
+    "empresa": "Stripe",
+    "sitio_web": "stripe.com",
+    "industria": "Tecnología",
+    "tamano_empresa": "11-50",
+    "mensaje": "Abrimos oficina en Buenos Aires en enero y necesitamos liquidación de sueldos para 15 empleados desde el primer mes. ¿Podemos tener una llamada esta semana?"
+  },
+  {
+    "nombre": "Martín",
+    "apellido": "Sosa",
+    "email": "martin@cafemolinopalermo.com.ar",
+    "telefono": "+54 11 5555-0202",
+    "empresa": "Café Molino",
+    "sitio_web": "cafemolinopalermo.com.ar",
+    "industria": "Gastronomía",
+    "tamano_empresa": "1-10",
+    "mensaje": "Tenemos dos locales y 8 empleados. Queremos un diagnóstico para ordenar los impuestos."
+  },
+  {
+    "nombre": "Pedro",
+    "apellido": "Gómez",
+    "email": "pedrogomez.gmail.com",
+    "telefono": "11 5555 0303",
+    "empresa": "",
+    "sitio_web": "",
+    "industria": "Otra",
+    "tamano_empresa": "1-10",
+    "mensaje": "Hola, ¿cuánto cobran?"
+  }
+];
+  const CAMPOS = ["nombre", "apellido", "email", "telefono", "empresa", "sitio_web", "industria", "tamano_empresa", "mensaje"];
+  const webhook = document.getElementById("webhook");
+  const boton = document.getElementById("enviar");
+  const resultado = document.getElementById("resultado");
+  try { webhook.value = localStorage.getItem("webhook-json") || ""; } catch (e) {}
+  webhook.addEventListener("input", () => { try { localStorage.setItem("webhook-json", webhook.value.trim()); } catch (e) {} });
+  document.querySelectorAll("button.lead").forEach((b) => b.addEventListener("click", () => {
+    const lead = LEADS[Number(b.dataset.lead) - 1];
+    for (const campo of CAMPOS) document.getElementById(campo).value = lead[campo];
+  }));
+  function mostrar(clase, texto) {
+    resultado.className = clase;
+    resultado.textContent = texto;
+  }
+  document.getElementById("formulario").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const url = webhook.value.trim();
+    if (!url.startsWith("http")) { mostrar("error", "Primero pega la URL del webhook."); return; }
+    const datos = {};
+    for (const campo of CAMPOS) datos[campo] = document.getElementById(campo).value;
+    boton.disabled = true;
+    boton.textContent = "Enviando...";
+    resultado.className = "";
+    try {
+      const r = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(datos) });
+      let cuerpo = {};
+      try { cuerpo = await r.json(); } catch (err) {}
+      if (r.ok) mostrar("ok", (cuerpo.message || "Recibido.") + " (código " + r.status + ")");
+      else mostrar("error", (cuerpo.message || "n8n respondió con un error.") + " (código " + r.status + ")");
+    } catch (err) {
+      mostrar("error", "No pudimos enviar tu pedido: n8n no respondió. ¿Tocaste Execute workflow? ¿La URL es la correcta?");
+    } finally {
+      boton.disabled = false;
+      boton.textContent = "Enviar";
+    }
+  });
+</script>
+</body>
+</html>

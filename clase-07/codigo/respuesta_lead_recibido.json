@@ -1,0 +1,8 @@
+{
+  "status": "success",
+  "message": "Gracias, {{ $('Normalizar lead').item.json.nombre }}. Recibimos tu pedido: Valeria te escribe en el día.",
+  "lead": {
+    "email": "{{ $('Normalizar lead').item.json.email }}",
+    "empresa": "{{ $('Normalizar lead').item.json.empresa }}"
+  }
+}

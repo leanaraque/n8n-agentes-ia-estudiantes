@@ -1,0 +1,26 @@
+Crea una página web de una sola pantalla para el Estudio Rivas, una consultora contable y de gestión para pymes de Buenos Aires.
+
+Título: "Pide tu diagnóstico gratuito". Bajada: "Completa tus datos y te contactamos en el día."
+
+Formulario con estos campos, todos obligatorios:
+- Nombre
+- Apellido
+- Email (validar que tenga formato de email)
+- Teléfono
+- Empresa
+- Sitio web de la empresa (ejemplo: tuempresa.com, sin https ni www)
+- Industria (lista: Gastronomía, Comercio, Servicios, Tecnología, Salud, Otra)
+- Tamaño de la empresa (lista: 1-10, 11-50, 51-200, Más de 200 empleados)
+- ¿En qué te podemos ayudar? (texto largo)
+
+Comportamiento:
+- El botón "Enviar" está deshabilitado mientras falte un campo o el email no sea válido.
+- Al enviar, el botón dice "Enviando..." y el formulario queda bloqueado hasta tener respuesta.
+- Envía los datos con fetch, método POST y el encabezado Content-Type: application/json a esta URL, guardada en una constante WEBHOOK_URL al principio del archivo:
+PEGA_AQUI_TU_TEST_URL
+- El cuerpo es exactamente este JSON, con estos nombres de campos:
+{"nombre": "", "apellido": "", "email": "", "telefono": "", "empresa": "", "sitio_web": "", "industria": "", "tamano_empresa": "", "mensaje": ""}
+- Si la respuesta tiene código 200, muestra en verde el texto del campo "message" de la respuesta y vacía el formulario.
+- Si la respuesta es un error (código 400 u otro) o no hay conexión, muestra en rojo el campo "message" de la respuesta si existe; si no, "No pudimos enviar tu pedido. Intenta de nuevo en unos minutos."
+
+Restricciones: solo la página (frontend). Sin base de datos, sin Lovable Cloud, sin Supabase y sin inicio de sesión. Sin emojis. Diseño simple, profesional y responsive, en español.
