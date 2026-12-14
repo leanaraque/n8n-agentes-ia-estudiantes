@@ -1,0 +1,11 @@
+first_name: {{ $('Normalizar lead').item.json.nombre }}
+last_name: {{ $('Normalizar lead').item.json.apellido }}
+email: {{ $('Normalizar lead').item.json.email }}
+phone: {{ $('Normalizar lead').item.json.telefono }}
+company_name: {{ $('Normalizar lead').item.json.empresa }}
+company_size: {{ $('Normalizar lead').item.json.tamano_empresa }}
+industry: {{ $('Normalizar lead').item.json.industria }}
+message: {{ $('Normalizar lead').item.json.mensaje }}
+source: {{ $('Normalizar lead').item.json.fuente }}
+score: {{ $json.output.score }}
+grade: {{ $json.output.grado }}

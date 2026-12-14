@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Panel de leads · Estudio Rivas (respaldo)</title>
+<style>
+  :root { --fondo: #f4f6f8; --tarjeta: #ffffff; --texto: #1d2733; --suave: #5b6878; --acento: #0b5fff; --borde: #d5dbe3;
+          --hot: #b42318; --warm: #b54708; --cold: #5b6878; --error: #b42318; --errorfondo: #fdecea; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Segoe UI", Arial, sans-serif; background: var(--fondo); color: var(--texto); }
+  main { max-width: 960px; margin: 0 auto; padding: 24px 16px 48px; }
+  .aviso { background: #fff6db; border: 1px solid #f0d78c; border-radius: 8px; padding: 12px 14px; font-size: 14px; }
+  .caja { background: var(--tarjeta); border: 1px solid var(--borde); border-radius: 12px; padding: 20px; margin-top: 16px; }
+  h1 { font-size: 24px; margin: 0 0 4px; }
+  label { display: block; font-weight: 600; margin-bottom: 4px; }
+  input { width: 100%; padding: 10px; border: 1px solid var(--borde); border-radius: 8px; font: inherit; }
+  button { margin-top: 12px; font: inherit; border-radius: 8px; padding: 10px 16px; cursor: pointer; background: var(--acento); color: #fff; border: 0; font-weight: 600; }
+  button[disabled] { opacity: .6; cursor: wait; }
+  .tarjetas { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 16px; }
+  .tarjeta { background: var(--tarjeta); border: 1px solid var(--borde); border-radius: 12px; padding: 16px; }
+  .tarjeta span { display: block; color: var(--suave); font-size: 14px; }
+  .tarjeta strong { font-size: 28px; }
+  .tabla { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { text-align: left; padding: 8px; border-bottom: 1px solid var(--borde); white-space: nowrap; }
+  .grado { display: inline-block; padding: 2px 10px; border-radius: 999px; color: #fff; font-size: 12px; font-weight: 600; }
+  .hot { background: var(--hot); } .warm { background: var(--warm); } .cold { background: var(--cold); }
+  #estado { margin-top: 12px; }
+  #estado.error { background: var(--errorfondo); color: var(--error); padding: 12px 14px; border-radius: 8px; }
+  small { color: var(--suave); }
+  @media (max-width: 600px) { .tarjetas { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<main>
+  <div class="aviso">Panel de respaldo del curso <strong>Automatización y Agentes IA con N8N</strong>: pide los leads al mismo webhook que el panel de Lovable. Estudio Rivas es un caso ficticio.</div>
+
+  <div class="caja">
+    <h1>Panel de leads</h1>
+    <label for="url">URL del webhook del panel (la copias del nodo <em>Pedido del panel</em>)</label>
+    <input id="url" placeholder="https://...n8n.cloud/webhook-test/panel-estudio-rivas" autocomplete="off">
+    <small>Con la <strong>Test URL</strong>, antes de cargar toca <strong>Execute workflow</strong> en n8n.</small><br>
+    <button type="button" id="actualizar">Actualizar</button>
+    <div id="estado" role="status"></div>
+  </div>
+
+  <div class="tarjetas">
+    <div class="tarjeta"><span>Total de leads</span><strong id="total">-</strong></div>
+    <div class="tarjeta"><span>Leads hot</span><strong id="hot">-</strong></div>
+    <div class="tarjeta"><span>Score promedio</span><strong id="promedio">-</strong></div>
+  </div>
+
+  <div class="caja tabla">
+    <table>
+      <thead><tr><th>Fecha</th><th>Nombre</th><th>Empresa</th><th>Industria</th><th>Score</th><th>Grado</th><th>Estado</th></tr></thead>
+      <tbody id="filas"><tr><td colspan="7"><small>Todavía no hay datos.</small></td></tr></tbody>
+    </table>
+  </div>
+</main>
+<script>
+  const url = document.getElementById("url");
+  const boton = document.getElementById("actualizar");
+  const estado = document.getElementById("estado");
+  try { url.value = localStorage.getItem("webhook-panel") || ""; } catch (e) {}
+  url.addEventListener("input", () => { try { localStorage.setItem("webhook-panel", url.value.trim()); } catch (e) {} });
+  function celda(texto) { const td = document.createElement("td"); td.textContent = texto; return td; }
+  function mostrar(leads) {
+    const total = leads.length;
+    const hot = leads.filter((l) => l.grado === "hot").length;
+    const promedio = total ? Math.round(leads.reduce((s, l) => s + Number(l.score || 0), 0) / total) : 0;
+    document.getElementById("total").textContent = total;
+    document.getElementById("hot").textContent = hot;
+    document.getElementById("promedio").textContent = promedio;
+    const filas = document.getElementById("filas");
+    filas.innerHTML = "";
+    const ultimos = [...leads].sort((a, b) => String(b.fecha).localeCompare(String(a.fecha))).slice(0, 10);
+    if (!ultimos.length) { filas.innerHTML = '<tr><td colspan="7"><small>La tabla está vacía.</small></td></tr>'; return; }
+    for (const l of ultimos) {
+      const tr = document.createElement("tr");
+      const fecha = l.fecha ? new Date(l.fecha).toLocaleString("es-AR", { dateStyle: "short", timeStyle: "short" }) : "";
+      tr.append(celda(fecha), celda(l.nombre || ""), celda(l.empresa || ""), celda(l.industria || ""), celda(l.score ?? ""));
+      const g = document.createElement("td");
+      const etiqueta = document.createElement("span");
+      etiqueta.className = "grado " + (["hot", "warm", "cold"].includes(l.grado) ? l.grado : "cold");
+      etiqueta.textContent = l.grado || "-";
+      g.append(etiqueta);
+      tr.append(g, celda(l.estado || ""));
+      filas.append(tr);
+    }
+  }
+  boton.addEventListener("click", async () => {
+    const direccion = url.value.trim();
+    if (!direccion.startsWith("http")) { estado.className = "error"; estado.textContent = "Primero pega la URL del webhook del panel."; return; }
+    boton.disabled = true;
+    estado.className = "";
+    estado.textContent = "Cargando leads...";
+    try {
+      const r = await fetch(direccion);
+      if (!r.ok) throw new Error("código " + r.status);
+      const datos = await r.json();
+      mostrar(Array.isArray(datos) ? datos : [datos]);
+      estado.textContent = "";
+    } catch (err) {
+      estado.className = "error";
+      estado.textContent = "No pudimos cargar los leads (" + err.message + "). ¿Tocaste Execute workflow? ¿La URL es la del panel?";
+    } finally {
+      boton.disabled = false;
+    }
+  });
+</script>
+</body>
+</html>

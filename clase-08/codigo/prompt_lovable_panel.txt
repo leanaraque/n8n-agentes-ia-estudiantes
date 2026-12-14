@@ -1,0 +1,19 @@
+Agrega al proyecto una segunda página, en la ruta /panel, llamada "Panel de leads", para uso interno de Valeria. No cambies el formulario de la página principal.
+
+Al abrir la página y al tocar el botón "Actualizar":
+- Pide los datos con fetch, método GET, a esta URL, guardada en una constante PANEL_URL al principio del archivo:
+PEGA_AQUI_TU_URL_DEL_PANEL
+- Mientras espera, muestra "Cargando leads...".
+- Si falla, muestra en rojo "No pudimos cargar los leads. Intenta de nuevo en unos minutos."
+
+La respuesta es una lista JSON. Cada elemento tiene exactamente estos campos:
+{"nombre": "", "empresa": "", "industria": "", "score": 0, "grado": "", "estado": "", "fecha": ""}
+
+Muestra:
+- Tres tarjetas arriba: total de leads, leads hot (grado "hot") y score promedio (sin decimales).
+- Una tabla con los 10 leads más recientes (ordenados por fecha, el más nuevo primero), con las columnas Fecha (día y hora, formato argentino), Nombre, Empresa, Industria, Score, Grado y Estado.
+- El grado como etiqueta de color: hot en rojo, warm en naranja y cold en gris.
+
+Agrega en las dos páginas un enlace para pasar de una a la otra ("Panel de leads" y "Volver al formulario").
+
+Restricciones: solo frontend. Sin base de datos, sin Lovable Cloud, sin Supabase y sin inicio de sesión. Sin emojis. Diseño simple, profesional y responsive, en español.

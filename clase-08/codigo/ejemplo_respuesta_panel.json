@@ -1,0 +1,20 @@
+[
+  {
+    "nombre": "Martín Sosa",
+    "empresa": "Café Molino",
+    "industria": "Gastronomía",
+    "score": 45,
+    "grado": "warm",
+    "estado": "nuevo",
+    "fecha": "2026-12-14T11:40:12.381+00:00"
+  },
+  {
+    "nombre": "Sofía Herrera",
+    "empresa": "Stripe",
+    "industria": "Tecnología",
+    "score": 100,
+    "grado": "hot",
+    "estado": "nuevo",
+    "fecha": "2026-12-14T11:38:05.114+00:00"
+  }
+]

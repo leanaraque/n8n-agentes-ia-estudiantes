@@ -1,0 +1,7 @@
+nombre: {{ $json.first_name }} {{ $json.last_name }}
+empresa: {{ $json.company_name }}
+industria: {{ $json.industry }}
+score: {{ $json.score }}
+grado: {{ $json.grade }}
+estado: {{ $json.status }}
+fecha: {{ $json.created_at }}
