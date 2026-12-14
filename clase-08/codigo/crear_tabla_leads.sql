@@ -16,5 +16,8 @@ create table leads (
   grade text
 );
 
--- Solo n8n, con la Secret Key, puede leer y escribir: la página nunca entra directo.
+-- Permiso para la API solo al rol de la Secret Key (n8n). La clave publicable no recibe ninguno.
+grant select, insert, update, delete on table leads to service_role;
+
+-- Seguridad por filas: sin reglas, nadie más lee ni escribe. La página nunca entra directo.
 alter table leads enable row level security;

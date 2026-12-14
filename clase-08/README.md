@@ -10,12 +10,12 @@ Lunes 14/12/2026.
 - **Quién lee y escribe qué:** la **clave secreta** de Supabase vive solo en una credencial de n8n. La página nunca habla con Supabase: le pide los datos a n8n con un **GET**, y n8n responde siete datos por lead, **sin email ni teléfono**.
 - La **Etapa 6** del proyecto, completa (consignas 4 a 8): `PI_Etapa6_Interfaz_Leads_LowCode`.
 
-**Documentación:** [Supabase](https://supabase.com/docs/guides/getting-started), sus [tablas](https://supabase.com/docs/guides/database/tables), sus [claves](https://supabase.com/docs/guides/api/api-keys), la [seguridad por filas (RLS)](https://supabase.com/docs/guides/database/postgres/row-level-security) y el [plan gratuito](https://supabase.com/pricing); en n8n, el [nodo Supabase](https://docs.n8n.io/integrations/builtin/app-nodes/n8n-nodes-base.supabase/), su [credencial](https://docs.n8n.io/integrations/builtin/credentials/supabase/) y el [manejo de errores](https://docs.n8n.io/flow-logic/error-handling/).
+**Documentación:** [Supabase](https://supabase.com/docs/guides/getting-started), sus [tablas](https://supabase.com/docs/guides/database/tables), sus [claves](https://supabase.com/docs/guides/api/api-keys), la [Data API y sus permisos](https://supabase.com/docs/guides/database/data-api), la [seguridad por filas (RLS)](https://supabase.com/docs/guides/database/postgres/row-level-security) y el [plan gratuito](https://supabase.com/pricing); en n8n, el [nodo Supabase](https://docs.n8n.io/integrations/builtin/app-nodes/n8n-nodes-base.supabase/), su [credencial](https://docs.n8n.io/integrations/builtin/credentials/supabase/) y el [manejo de errores](https://docs.n8n.io/flow-logic/error-handling/).
 
 ## La tabla `leads` en Supabase
 
-1. En [supabase.com](https://supabase.com), **New project**: nombre `estudio-rivas`, una contraseña generada (guárdala), región **South America (São Paulo)**.
-2. **SQL Editor**: pega [codigo/crear_tabla_leads.sql](codigo/crear_tabla_leads.sql) (botón **Copy raw file**) y **Run**. Tiene que decir `Success. No rows returned`.
+1. En [supabase.com](https://supabase.com), **New project**: nombre `estudio-rivas`, una contraseña generada (guárdala), región **Americas**. En **Data access**: **Enable Data API** marcada (n8n usa esa API), **Grant API access to new tables automatically** desmarcada (el permiso lo da el script, solo a la clave secreta de n8n) y **Enable RLS on new tables automatically** marcada (seguridad por filas). **Postgres Type**: Postgres (Default).
+2. **SQL Editor**: pega [codigo/crear_tabla_leads.sql](codigo/crear_tabla_leads.sql) (botón **Copy raw file**) y **Run**. Tiene que decir `Success. No rows returned`. La línea `grant` le da permiso a la API solo al rol de la clave secreta (`service_role`); sin ella, n8n recibe `permission denied for table leads`.
 3. **Table Editor** > `leads`: 14 columnas, sin filas.
 4. Para la credencial de n8n: **Project Settings** > **Data API** > **Project URL** (va en **Host**) y **Project Settings** > **API Keys** > la **Secret key** `sb_secret_...` (va en **Secret Key**). Esa clave nunca va en una página ni en un chat.
 
