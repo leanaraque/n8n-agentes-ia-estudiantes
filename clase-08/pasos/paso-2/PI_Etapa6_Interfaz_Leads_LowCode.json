@@ -312,6 +312,8 @@
     },
     {
       "parameters": {
+        "authentication": "oAuth2",
+        "projectRef": "",
         "tableId": "leads",
         "fieldsUi": {
           "fieldValues": [
@@ -371,7 +373,7 @@
         -100
       ],
       "credentials": {
-        "supabaseApi": {
+        "supabaseOAuth2Api": {
           "id": "",
           "name": "Supabase account"
         }
@@ -408,6 +410,8 @@
     },
     {
       "parameters": {
+        "authentication": "oAuth2",
+        "projectRef": "",
         "operation": "getAll",
         "tableId": "leads",
         "limit": 50,
@@ -422,7 +426,7 @@
         420
       ],
       "credentials": {
-        "supabaseApi": {
+        "supabaseOAuth2Api": {
           "id": "",
           "name": "Supabase account"
         }

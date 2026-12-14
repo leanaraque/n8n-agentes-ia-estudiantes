@@ -7,7 +7,7 @@ Lunes 14/12/2026.
 - **Datos temporales y persistentes:** lo que pasa por n8n vive mientras dura la ejecución; lo que se guarda en una base de datos queda.
 - **Supabase:** una base de datos **Postgres** en la nube, con plan gratuito. Tiene **tablas**, como una planilla, pero con **reglas**: cada columna tiene un tipo y puede tener restricciones.
 - **Sin duplicados por una regla de la tabla:** la columna `email` es **UNIQUE**. Si el mismo email llega dos veces, Supabase rechaza la fila; en n8n ese error sale por la salida **Error** del nodo y termina en `Lead ya registrado`, sin un segundo aviso a Valeria.
-- **Quién lee y escribe qué:** la **clave secreta** de Supabase vive solo en una credencial de n8n. La página nunca habla con Supabase: le pide los datos a n8n con un **GET**, y n8n responde siete datos por lead, **sin email ni teléfono**.
+- **Quién lee y escribe qué:** la **clave secreta** de Supabase la usa solo n8n: en n8n Cloud se conecta con **OAuth2** (como Google) y n8n la pide por su cuenta. La página nunca habla con Supabase: le pide los datos a n8n con un **GET**, y n8n responde siete datos por lead, **sin email ni teléfono**.
 - La **Etapa 6** del proyecto, completa (consignas 4 a 8): `PI_Etapa6_Interfaz_Leads_LowCode`.
 
 **Documentación:** [Supabase](https://supabase.com/docs/guides/getting-started), sus [tablas](https://supabase.com/docs/guides/database/tables), sus [claves](https://supabase.com/docs/guides/api/api-keys), la [Data API y sus permisos](https://supabase.com/docs/guides/database/data-api), la [seguridad por filas (RLS)](https://supabase.com/docs/guides/database/postgres/row-level-security) y el [plan gratuito](https://supabase.com/pricing); en n8n, el [nodo Supabase](https://docs.n8n.io/integrations/builtin/app-nodes/n8n-nodes-base.supabase/), su [credencial](https://docs.n8n.io/integrations/builtin/credentials/supabase/) y el [manejo de errores](https://docs.n8n.io/flow-logic/error-handling/).
@@ -17,7 +17,7 @@ Lunes 14/12/2026.
 1. En [supabase.com](https://supabase.com), **New project**: nombre `estudio-rivas`, una contraseña generada (guárdala), región **Americas**. En **Data access**: **Enable Data API** marcada (n8n usa esa API), **Grant API access to new tables automatically** desmarcada (el permiso lo da el script, solo a la clave secreta de n8n) y **Enable RLS on new tables automatically** marcada (seguridad por filas). **Postgres Type**: Postgres (Default).
 2. **SQL Editor**: pega [codigo/crear_tabla_leads.sql](codigo/crear_tabla_leads.sql) (botón **Copy raw file**) y **Run**. Tiene que decir `Success. No rows returned`. La línea `grant` le da permiso a la API solo al rol de la clave secreta (`service_role`); sin ella, n8n recibe `permission denied for table leads`.
 3. **Table Editor** > `leads`: 14 columnas, sin filas.
-4. Para la credencial de n8n: **Project Settings** > **Data API** > **Project URL** (va en **Host**) y **Project Settings** > **API Keys** > la **Secret key** `sb_secret_...` (va en **Secret Key**). Esa clave nunca va en una página ni en un chat.
+4. En n8n, en cada nodo Supabase: **Authentication** `OAuth2` > **Create new credential** > **Connect my account** > en Supabase, **Selected projects only** > `estudio-rivas` > **Authorize n8n Cloud**. Después, **Project Name or ID**: `estudio-rivas`. Alternativa sin OAuth2: **Authentication** `Secret Key`, con la **Project URL** (**Project Settings** > **Data API**) en **Host** y la **Secret key** `sb_secret_...` (**Project Settings** > **API Keys**). Esa clave nunca va en una página ni en un chat.
 
 ## El workflow
 
@@ -26,7 +26,7 @@ El mismo de la Clase 7. Cambia esto:
 | Nodo | Qué cambia |
 |---|---|
 | `Registrar lead en Sheets` | Sale: ahora registra Supabase. La planilla queda como historial |
-| `Registrar lead en Supabase` (Supabase, **Create a row**, nuevo) | Entre `Calcular score con IA` y `¿Lead hot?`. Tabla `leads`, once columnas ([codigo/columnas_supabase.txt](codigo/columnas_supabase.txt)). **Settings** > **On Error**: `Continue (using error output)` |
+| `Registrar lead en Supabase` (Supabase, **Create a row**, nuevo) | Entre `Calcular score con IA` y `¿Lead hot?`. OAuth2, proyecto `estudio-rivas`, tabla `leads`, once columnas ([codigo/columnas_supabase.txt](codigo/columnas_supabase.txt)). **Settings** > **On Error**: `Continue (using error output)` |
 | `Lead ya registrado` (No Operation, nuevo) | En la salida **Error** de `Registrar lead en Supabase` |
 | `¿Lead hot?` (If) | Lee `{{ $json.grade }}`: la fila que devolvió Supabase |
 | `Pedido del panel` (Webhook, nuevo) | **GET**, ruta `panel-estudio-rivas`, **Respond:** `Using 'Respond to Webhook' Node` |
@@ -69,7 +69,7 @@ Si no tienes el proyecto de la Clase 7, primero envía [codigo/prompt_lovable_fo
 | `pasos/paso-2/` | + el webhook del panel con sus cuatro nodos |
 | `final/` | El paso 2 con notas en el lienzo |
 
-**Al importar**, elige tus credenciales en cada nodo (Hunter.io, Groq, Telegram y Supabase), la tabla `leads` en los dos nodos Supabase y tu Chat ID en `Avisar a Valeria`.
+**Al importar**, elige tus credenciales en cada nodo (Hunter.io, Groq, Telegram y Supabase), el proyecto `estudio-rivas` y la tabla `leads` en los dos nodos Supabase y tu Chat ID en `Avisar a Valeria`.
 
 Para importar (n8n Cloud ya no tiene **Import > From URL**):
 
