@@ -34,6 +34,8 @@ El mismo de la Clase 7. Cambia esto:
 | `Datos para el panel` (Edit Fields, nuevo) | Siete datos: nombre, empresa, industria, score, grado, estado y fecha ([codigo/campos_panel.txt](codigo/campos_panel.txt)) |
 | `Responder al panel` (Respond to Webhook, nuevo) | **Respond With:** `All Incoming Items` |
 
+**Dos disparadores en un mismo workflow.** `Nuevo lead` y `Pedido del panel` funcionan los dos, cada uno por su lado: cada pedido empieza su propia ejecución y solo corre los nodos conectados después de su disparador. En el editor, **Execute workflow** tiene una flecha para elegir cuál probar. **Publish** y **Unpublish** valen para los dos: si despublicas, también se apaga el panel. En un proyecto real conviene muchas veces separarlos en dos workflows (cada uno se publica, falla y guarda su historial por su lado); acá van juntos porque la Etapa 6 es una sola entrega. Para separarlo: copia los cuatro nodos del panel a un workflow nuevo, elige la credencial y el proyecto, y bórralos del original; con la misma ruta, Lovable no cambia.
+
 ## El panel en Lovable
 
 1. Copia el prompt: [codigo/prompt_lovable_panel.txt](codigo/prompt_lovable_panel.txt) (botón **Copy raw file**).
