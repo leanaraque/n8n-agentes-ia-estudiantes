@@ -1,0 +1,11 @@
+SOLICITUD 1 (urgente)
+Nombre: Tomás Ferreyra
+Tipo: Insumos
+Detalle: Se terminó el tóner de la impresora y mañana a primera hora hay que imprimir las declaraciones juradas de tres clientes.
+Urgente: Sí
+
+SOLICITUD 2 (no urgente)
+Nombre: Valeria Méndez
+Tipo: Vacaciones
+Detalle: Pido vacaciones del 4 al 8 de enero. Dejo respondidas las consultas de esa semana.
+Urgente: No
