@@ -1,5 +1,7 @@
 # Automatización y Agentes IA con N8N
 
+> **Comisión 90078** (11/11 al 16/12/2026). Este repositorio queda como estaba al terminar el curso: puedes seguir consultándolo e importando sus workflows. Las comisiones nuevas tienen su propio repositorio.
+
 Repositorio del curso "Automatización y Agentes IA con N8N" de Educación IT. Acá están los workflows de cada clase, paso por paso, para importarlos en tu n8n si te perdiste o quieres comparar tu trabajo.
 
 Durante el curso construimos un solo sistema, el del **Estudio Rivas**: una consultora contable y de gestión que quiere dejar de perder vencimientos, leer menos emails a mano y responder rápido a las empresas que la consultan.
